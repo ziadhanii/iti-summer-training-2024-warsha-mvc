@@ -1,4 +1,4 @@
-# Warsha — Course & Enrollment Management
+# Warsha: Course & Enrollment Management
 
 ITI graduation project: an ASP.NET Core MVC web app for managing training courses and the enrollments on them, with role-based accounts and external logins.
 
@@ -19,12 +19,12 @@ ITI graduation project: an ASP.NET Core MVC web app for managing training course
 
 ## Project layout
 
-- `Warsha-MVC/Controllers` — MVC controllers, plus `Controllers/API` for JSON endpoints
-- `Warsha-MVC/Models` — `Course`, `Enrollment`, `ApplicationUser`
-- `Warsha-MVC/Data` — `ApplicationDbContext` and the EF Core migrations (Identity schema, seeded roles and admin user)
-- `Warsha-MVC/Services` — enrollment and user services
-- `Warsha-MVC/ViewModels` — form and list view models for courses, enrollments, users and roles
-- `Warsha-MVC/Views` — Razor views for courses, enrollments, users and roles
+- `Warsha-MVC/Controllers` - MVC controllers, plus `Controllers/API` for JSON endpoints
+- `Warsha-MVC/Models` - `Course`, `Enrollment`, `ApplicationUser`
+- `Warsha-MVC/Data` - `ApplicationDbContext` and the EF Core migrations (Identity schema, seeded roles and admin user)
+- `Warsha-MVC/Services` - enrollment and user services
+- `Warsha-MVC/ViewModels` - form and list view models for courses, enrollments, users and roles
+- `Warsha-MVC/Views` - Razor views for courses, enrollments, users and roles
 
 ## Run it
 
