@@ -1,4 +1,4 @@
-
+﻿
 namespace Warsha_MVC
 {
     public class Program
@@ -21,7 +21,7 @@ namespace Warsha_MVC
             .AddDefaultUI()
             .AddDefaultTokenProviders();
 
-            builder.Services.AddTransient<IEmailSender, EmailSender>();
+            builder.Services.AddTransient<IEmailSender, LoggingEmailSender>();
             builder.Services.AddTransient<IEnrollmentService, EnrollmentService>();
             builder.Services.AddTransient<IUserServices, UserServices>();
             builder.Services.AddAuthentication()

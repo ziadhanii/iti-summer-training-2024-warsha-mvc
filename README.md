@@ -12,7 +12,7 @@ ITI graduation project: an ASP.NET Core MVC web app for managing training course
 
 ## Stack
 
-- ASP.NET Core MVC on .NET 8
+- ASP.NET Core MVC
 - Entity Framework Core with SQL Server (the SQLite provider is also referenced)
 - ASP.NET Core Identity with EF Core stores, the default Identity UI and scaffolded Identity pages
 - Google, Facebook and Microsoft account authentication
@@ -28,7 +28,7 @@ ITI graduation project: an ASP.NET Core MVC web app for managing training course
 
 ## Run it
 
-1. Install the .NET 8 SDK and a SQL Server instance.
+1. Install the .NET SDK 11 and a SQL Server instance.
 2. Set the `DefaultConnection` connection string in configuration (user secrets or `appsettings.Development.json`).
 3. Apply the migrations:
 
