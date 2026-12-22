@@ -1,6 +1,7 @@
-﻿
+
 namespace Warsha_MVC.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class UsersController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -150,8 +151,15 @@ namespace Warsha_MVC.Controllers
             user.Email = model.Email;
             user.UserName = model.UserName;
 
-            await _userManager.UpdateAsync(user);
-
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
+                return View(model);
+            }
 
             return RedirectToAction(nameof(Index));
         }
