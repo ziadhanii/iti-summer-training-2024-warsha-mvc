@@ -1,4 +1,4 @@
-﻿@model EnrollmentFormViewModel
+@model EnrollmentFormViewModel
 
 @{
     ViewData["Title"] = "Book a Course";
@@ -19,12 +19,8 @@
             <form asp-action="Create" method="post">
                 <div class="form-group">
                     <label asp-for="SelectedCourseId" class="control-label mb-2">Choose a Course</label>
-                    <select asp-for="SelectedCourseId" class="form-control" id="courseSelect">
-                        <option value="" selected disabled>Select a Course</option>
-                        @foreach (var course in Model.Courses)
-                        {
-                            <option value="@course.Value">@course.Text</option>
-                        }
+                    <select asp-for="SelectedCourseId" asp-items="Model.Courses" class="form-control" id="courseSelect">
+                        <option value="">Select a Course</option>
                     </select>
                     <span asp-validation-for="SelectedCourseId" class="text-danger"></span>
                 </div>
@@ -48,7 +44,9 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        document.getElementById('courseSelect').addEventListener('change', function () {
+        var courseSelect = document.getElementById('courseSelect');
+
+        courseSelect.addEventListener('change', function () {
             var courseId = this.value;
             if (courseId) {
                 fetch(`/Enrollments/GetCourseDetails?courseId=${courseId}`)
@@ -69,5 +67,11 @@
                 document.getElementById('courseDetails').innerHTML = '';
             }
         });
+
+        // Arriving from a course page (?courseId=...) the course is already chosen,
+        // so load its details straight away instead of waiting for a change event.
+        if (courseSelect.value) {
+            courseSelect.dispatchEvent(new Event('change'));
+        }
     </script>
 }
