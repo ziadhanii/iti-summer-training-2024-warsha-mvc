@@ -1,0 +1,52 @@
+# One command brings the whole app up: `docker compose up`.
+#
+#   app  - the ASP.NET Core site, built from the Dockerfile in this directory
+#   db   - SQL Server 2022; the app applies the EF Core migrations to it on startup
+#
+# The database is empty on the first run; migrations create the schema and the
+# seeded roles. Data lives in the `mssql-data` volume, so it survives restarts.
+# Override the SA password by exporting MSSQL_SA_PASSWORD before `docker compose up`.
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Warsha!Passw0rd}"
+    ports:
+      # Also reachable from the host, so `dotnet run` on a clone can use this database.
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      # SQL Server is ready once it accepts connections on 1433.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/1433'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=Warsha;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Warsha!Passw0rd};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      # Applies the EF Core migrations when the container starts.
+      Database__MigrateOnStartup: "true"
+      # Creates an admin account on first start so the demo can reach the admin
+      # screens. Change the password (or drop both settings) before exposing the site.
+      SeedAdmin__Email: "${SEED_ADMIN_EMAIL:-admin@warsha.local}"
+      SeedAdmin__Password: "${SEED_ADMIN_PASSWORD:-Warsha!Admin1}"
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  mssql-data:

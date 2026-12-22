@@ -1,0 +1,23 @@
+# Anything the build does not need stays out of the image context.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/.git/
+**/.gitignore
+**/.gitattributes
+**/*.user
+**/*.suo
+**/*.log
+
+# Local configuration and secrets are supplied at run time through environment
+# variables, never baked into the image.
+**/appsettings.Development.json
+**/secrets.json
+
+# The container does not build itself.
+Dockerfile
+.dockerignore
+docker-compose*.yml
+README.md
