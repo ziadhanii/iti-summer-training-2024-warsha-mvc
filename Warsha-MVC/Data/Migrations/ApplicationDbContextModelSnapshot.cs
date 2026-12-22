@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222190924_RemoveSeededAdminUser";
+    public override string LastMigrationId => "20261222191656_UniqueEnrollmentPerStudentCourse";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -293,7 +293,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CourseId");
 
-                b.HasIndex("StudentId");
+                b.HasIndex("StudentId", "CourseId")
+                    .IsUnique();
 
                 b.ToTable("Enrollments");
             });
