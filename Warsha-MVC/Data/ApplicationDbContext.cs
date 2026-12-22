@@ -1,4 +1,4 @@
-﻿namespace Warsha_MVC.Data
+namespace Warsha_MVC.Data
 {
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
@@ -53,16 +53,15 @@
                 entity.ToTable("UserTokens", "security");
             });
 
+            // A student can hold one enrollment per course.
+            modelBuilder.Entity<Enrollment>()
+                .HasIndex(e => new { e.StudentId, e.CourseId })
+                .IsUnique();
+
             modelBuilder.Entity<Enrollment>()
                 .HasOne(e => e.Course)
                 .WithMany(c => c.Enrollments)
                 .HasForeignKey(e => e.CourseId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<Enrollment>()
-                .HasOne(e => e.Student)
-                .WithMany(u => u.Enrollments)
-                .HasForeignKey(e => e.StudentId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

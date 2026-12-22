@@ -1,5 +1,6 @@
-﻿namespace Warsha_MVC.Controllers
+namespace Warsha_MVC.Controllers
 {
+    [Authorize]
     public class EnrollmentsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -59,11 +60,12 @@
         }
 
         [HttpGet]
-        public IActionResult Create()
+        public IActionResult Create(int? courseId)
         {
             EnrollmentFormViewModel viewModel = new()
             {
-                Courses = _enrollmentService.GetCoursesSelectList()
+                Courses = _enrollmentService.GetCoursesSelectList(),
+                SelectedCourseId = courseId ?? 0
             };
             return View(viewModel);
         }
@@ -80,6 +82,16 @@
 
             var user = await _userManager.GetUserAsync(User);
             var studentId = user.Id;
+
+            var alreadyEnrolled = await _context.Enrollments
+                .AnyAsync(e => e.StudentId == studentId && e.CourseId == model.SelectedCourseId);
+
+            if (alreadyEnrolled)
+            {
+                ModelState.AddModelError(string.Empty, "You are already enrolled in this course.");
+                model.Courses = _enrollmentService.GetCoursesSelectList();
+                return View(model);
+            }
 
             var enrollment = new Enrollment
             {
@@ -109,6 +121,7 @@
 
             EditenrollmentFormViewModel viewModel = new()
             {
+                Id = enrollment.Id,
                 SelectedCourseId = enrollment.CourseId,
                 Courses = _enrollmentService.GetCoursesSelectList()
             };
@@ -116,6 +129,7 @@
             return View(viewModel);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditenrollmentFormViewModel model)
@@ -162,7 +176,17 @@
             }
 
             var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
             var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+
+            if (!isAdmin && enrollment.StudentId != user.Id)
+            {
+                return Forbid();
+            }
 
             if (isAdmin)
             {
@@ -181,7 +205,9 @@
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var enrollment = await _context.Enrollments.FindAsync(id);
+            var enrollment = await _context.Enrollments
+                .Include(e => e.Course)
+                .FirstOrDefaultAsync(e => e.Id == id);
 
             if (enrollment == null)
             {
@@ -189,7 +215,17 @@
             }
 
             var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
             var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+
+            if (!isAdmin && enrollment.StudentId != user.Id)
+            {
+                return Forbid();
+            }
 
             if (isAdmin)
             {
