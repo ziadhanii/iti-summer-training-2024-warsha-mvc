@@ -1,6 +1,4 @@
-# Warsha: ITI Menoufia Summer Training Graduation Project (2024, One Month)
-
-This is the one-month 2024 ITI summer training project at Menoufia, not the nine-month ITI professional training program.
+# Warsha: Course & Enrollment Management
 
 ITI graduation project: an ASP.NET Core MVC web app for managing training courses and the enrollments on them, with role-based accounts and external logins.
 

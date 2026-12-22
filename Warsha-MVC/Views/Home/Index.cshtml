@@ -1,8 +1,18 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mt-5">
+    <h1 class="display-4">Warsha</h1>
+    <p class="lead mt-3">
+        A training centre runs its courses here. Staff create the courses, students enrol on them,
+        and each side sees the enrolments that concern it.
+    </p>
+    <p class="mt-4">
+        <a class="btn btn-primary btn-lg me-2" asp-controller="Courses" asp-action="Index">Browse the courses</a>
+        @if (!(User.Identity?.IsAuthenticated ?? false))
+        {
+            <a class="btn btn-outline-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Create an account</a>
+        }
+    </p>
 </div>
